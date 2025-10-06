@@ -1,0 +1,41 @@
+services:
+
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    ports:
+      # DNS Ports
+      - "53:53/tcp"
+      - "53:53/udp"
+      # Default HTTP Port
+      - "80:80/tcp"
+      # Default HTTPs Port. FTL will generate a self-signed certificate
+      - "443:443/tcp"
+      # Uncomment the below if usin
+    environment:
+      TZ: '${TIMEZONE}'
+      FTLCONF_webserver_api_password: '${PIHOLE_PASSWORD}'
+      FTLCONF_dns_listeningMode: 'all'
+    volumes:
+      - ./etc-pihole:/etc/pihole
+    # expose:
+    #   - "80"
+    cap_add:
+      - NET_ADMIN
+      # Required if you are using Pi-hole as your NTP client to be able to set the host's system time
+      - SYS_TIME
+      # Optional, if Pi-hole should get some more processing time
+      - SYS_NICE
+    restart: unless-stopped
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    profiles: ["monitoring"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    # expose:
+    #   - "8080"
+    ports:
+      - 8080:8080
+    restart: unless-stopped
